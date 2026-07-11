@@ -16,6 +16,7 @@ st.set_page_config(
 )
 
 st.title("🤖 Enterprise RAG Assistant")
+
 st.caption(
     "Upload a PDF and chat with your document using "
     "Gemini + LangChain + ChromaDB"
@@ -61,12 +62,12 @@ with st.sidebar:
             file_bytes
         ).hexdigest()
 
-        # Process only when a different PDF is uploaded
         if st.session_state.file_hash != file_hash:
 
-            with st.spinner("Processing document..."):
+            with st.spinner(
+                "Processing document..."
+            ):
 
-                # Save uploaded PDF temporarily
                 with tempfile.NamedTemporaryFile(
                     delete=False,
                     suffix=".pdf",
@@ -76,25 +77,25 @@ with st.sidebar:
 
                     temp_path = temp_file.name
 
-                # Unique Chroma collection
                 collection_name = (
                     f"doc_{file_hash[:16]}"
                 )
 
-                # Build RAG Pipeline
-                st.session_state.rag_chain = build_pipeline(
-                    temp_path,
-                    collection_name,
+                st.session_state.rag_chain = (
+                    build_pipeline(
+                        temp_path,
+                        collection_name,
+                    )
                 )
 
-                # Save document information
                 st.session_state.file_name = (
                     uploaded_file.name
                 )
 
-                st.session_state.file_hash = file_hash
+                st.session_state.file_hash = (
+                    file_hash
+                )
 
-                # Clear previous document chat
                 st.session_state.messages = []
 
             st.success(
@@ -115,16 +116,18 @@ with st.sidebar:
 
         st.rerun()
 
+    st.divider()
+
     # --------------------------------------------------
     # About
     # --------------------------------------------------
-    st.divider()
-
     st.subheader("ℹ️ About")
 
-    st.write(
+    st.markdown(
         """
-        Enterprise RAG Assistant uses:
+        **Enterprise RAG Assistant**
+
+        Built using:
 
         - Google Gemini
         - LangChain
@@ -136,12 +139,13 @@ with st.sidebar:
 
 
 # --------------------------------------------------
-# No Document Uploaded
+# No Document
 # --------------------------------------------------
 if st.session_state.rag_chain is None:
 
     st.info(
-        "👈 Upload a PDF from the sidebar to start chatting."
+        "👈 Upload a PDF from the sidebar "
+        "to start chatting."
     )
 
     st.stop()
@@ -169,6 +173,17 @@ for message in st.session_state.messages:
             message["content"]
         )
 
+        # Display Sources
+        if message.get("sources"):
+
+            with st.expander("📄 Sources"):
+
+                for source in message["sources"]:
+
+                    st.markdown(
+                        f"📄 Page {source}"
+                    )
+
 
 # --------------------------------------------------
 # Chat Input
@@ -179,11 +194,10 @@ question = st.chat_input(
 
 
 # --------------------------------------------------
-# Generate Answer
+# Generate Response
 # --------------------------------------------------
 if question:
 
-    # Save user message
     st.session_state.messages.append(
         {
             "role": "user",
@@ -191,23 +205,42 @@ if question:
         }
     )
 
-    # Display user message
     with st.chat_message("user"):
 
         st.markdown(question)
 
-    # AI response
     with st.chat_message("assistant"):
 
         with st.spinner("Thinking..."):
 
             try:
 
-                answer = (
+                response = (
                     st.session_state
                     .rag_chain
                     .invoke(question)
                 )
+
+                answer = response["answer"]
+
+                documents = response["documents"]
+
+                # --------------------------------------
+                # Extract Source Pages
+                # --------------------------------------
+                pages = set()
+
+                for document in documents:
+
+                    page = document.metadata.get(
+                        "page"
+                    )
+
+                    if page is not None:
+
+                        pages.add(page + 1)
+
+                sources = sorted(pages)
 
             except Exception as error:
 
@@ -216,12 +249,30 @@ if question:
                     f"{error}"
                 )
 
+                sources = []
+
         st.markdown(answer)
 
-    # Save assistant response
+        # ----------------------------------------------
+        # Display Sources
+        # ----------------------------------------------
+        if sources:
+
+            with st.expander("📄 Sources"):
+
+                for source in sources:
+
+                    st.markdown(
+                        f"📄 Page {source}"
+                    )
+
+    # --------------------------------------------------
+    # Save Assistant Message
+    # --------------------------------------------------
     st.session_state.messages.append(
         {
             "role": "assistant",
             "content": answer,
+            "sources": sources,
         }
     )
