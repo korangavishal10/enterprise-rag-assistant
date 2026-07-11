@@ -1,10 +1,17 @@
-# Python-generated files
-__pycache__/
-*.py[oc]
-build/
-dist/
-wheels/
-*.egg-info
+# Environment
+.env
+.venv/
 
-# Virtual environments
-.venv
+# Python
+__pycache__/
+*.pyc
+
+# Vector database
+chroma_db/
+db/
+
+# Uploaded documents
+data/*.pdf
+
+# Streamlit
+.streamlit/
