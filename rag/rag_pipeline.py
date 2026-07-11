@@ -5,7 +5,7 @@ from vectorstore.chroma_store import create_vector_store
 from rag.chain import build_rag_chain
 
 
-def build_pipeline(pdf_path):
+def build_pipeline(pdf_path, collection_name):
 
     documents = load_pdf(pdf_path)
 
@@ -16,6 +16,9 @@ def build_pipeline(pdf_path):
 
     chunks = splitter.split_documents(documents)
 
-    create_vector_store(chunks)
+    create_vector_store(
+        chunks,
+        collection_name,
+    )
 
-    return build_rag_chain()
+    return build_rag_chain(collection_name)

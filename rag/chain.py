@@ -11,7 +11,7 @@ from rag.retriever import get_retriever
 load_dotenv()
 
 
-def build_rag_chain():
+def build_rag_chain(collection_name):
 
     llm = ChatGoogleGenerativeAI(
         model="gemini-2.5-flash",
@@ -19,7 +19,7 @@ def build_rag_chain():
         temperature=0,
     )
 
-    retriever = get_retriever()
+    retriever = get_retriever(collection_name)
 
     def format_docs(docs):
         return "\n\n".join(doc.page_content for doc in docs)
