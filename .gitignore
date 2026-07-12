@@ -1,17 +1,30 @@
-# Environment
+@"
+# Environment variables
 .env
-.venv/
 
 # Python
 __pycache__/
 *.pyc
+.venv/
 
-# Vector database
-chroma_db/
+# Document cache
+cache/
+
+# Vector databases
 db/
+chroma_db/
 
-# Uploaded documents
+# Uploaded / local documents
 data/*.pdf
 
 # Streamlit
-.streamlit/
+.streamlit/secrets.toml
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+"@ | Set-Content .gitignore
